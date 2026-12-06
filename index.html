@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#8edfff">
+  <meta name="description" content="Explore floating islands, collect crystals, and build your sky-high paradise in Sky Island Tycoon.">
+  <title>Sky Island Tycoon</title>
+
+  <link rel="stylesheet" href="./styles.css">
+
+  <!-- Provides the "three" import used by game.js. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="game">
+    <canvas id="world" aria-label="Sky Island Tycoon 3D game"></canvas>
+
+    <!-- game.js updates #load-fill and #load-percent, then removes this screen. -->
+    <section id="loading-screen" aria-label="Loading Sky Island Tycoon">
+      <div class="loading-sky" aria-hidden="true">
+        <div class="loading-cloud loading-cloud-one"></div>
+        <div class="loading-cloud loading-cloud-two"></div>
+        <div class="loading-island loading-island-one"><span>🌳 🌼 🌲</span></div>
+        <div class="loading-island loading-island-two"><span>🌲 ✨ 🌳</span></div>
+        <div class="loading-sparkle sparkle-one">✦</div>
+        <div class="loading-sparkle sparkle-two">✧</div>
+        <div class="loading-sparkle sparkle-three">✦</div>
+      </div>
+
+      <div class="loading-content">
+        <div class="loading-logo" aria-hidden="true">☁</div>
+        <p class="eyebrow">A LITTLE WORLD ABOVE THE CLOUDS</p>
+        <h1>SKY ISLAND <span>TYCOON</span></h1>
+        <p class="loading-tagline">Your little piece of paradise is waiting.</p>
+        <div class="loading-track" aria-hidden="true">
+          <div id="load-fill"></div>
+        </div>
+        <strong id="load-percent">0%</strong>
+      </div>
+    </section>
+
+    <!-- Main menu appears after loading. The Play button dismisses it. -->
+    <section id="main-menu" class="main-menu" aria-label="Main menu">
+      <div class="menu-card">
+        <div class="menu-cloud" aria-hidden="true">☁️</div>
+        <p class="eyebrow">WELCOME TO YOUR SKY-HIGH ADVENTURE</p>
+        <h2>SKY ISLAND<br><span>TYCOON</span></h2>
+        <p class="menu-description">
+          Collect crystals, meet friendly islanders, and build a paradise in the clouds.
+        </p>
+        <button id="play-button" class="play-button" type="button">
+          <span>▶</span> PLAY NOW
+        </button>
+        <div class="menu-tips">
+          <span>⌨️ WASD / Arrows to move</span>
+          <span>🖱️ Drag to look around</span>
+          <span>📱 Joystick on touch screens</span>
+        </div>
+      </div>
+    </section>
+
+    <div id="hud">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">☁️</span>
+          <div>
+            <b>SKY ISLAND <i>TYCOON</i></b>
+            <small>Your paradise, your way</small>
+          </div>
+        </div>
+
+        <div class="resources" aria-label="Player resources">
+          <div class="resource"><span aria-hidden="true">💰</span> <b id="coins">0</b></div>
+          <div class="resource"><span aria-hidden="true">⭐</span> Lv.<b id="level">1</b></div>
+        </div>
+      </header>
+
+      <section class="progress-card" aria-label="Level progress">
+        <div class="progress-label">
+          <b>LEVEL <span id="level-label">1</span></b>
+          <span id="xp-label">0 / 100 XP</span>
+        </div>
+        <div class="xp-track">
+          <div id="xp-fill"></div>
+        </div>
+      </section>
+
+      <nav class="action-menu" aria-label="Game menu">
+        <button class="menu-button" data-panel="shop" type="button">
+          <span class="button-icon">🛍️</span><span>Shop</span>
+        </button>
+        <button class="menu-button" data-panel="islands" type="button">
+          <span class="button-icon">🗺️</span><span>Teleport</span>
+        </button>
+        <button class="menu-button" data-panel="quests" type="button">
+          <span class="button-icon">📜</span><span>Quests</span>
+        </button>
+        <button class="menu-button" data-panel="shop" type="button">
+          <span class="button-icon">🧑</span><span>Character</span>
+        </button>
+      </nav>
+
+      <section class="side-card">
+        <div class="side-title"><span aria-hidden="true">✨</span><b>Island life</b></div>
+        <p id="island-name">Starter Island</p>
+        <p class="hint">Collect glowing crystals, meet the islanders, and build your dream sky town.</p>
+        <div class="side-buttons">
+          <button id="interact-button" type="button">💬 Talk</button>
+          <button id="jump-hud-button" type="button">⬆ Jump</button>
+        </div>
+      </section>
+
+      <div id="toast" role="status" aria-live="polite"></div>
+
+      <section id="modal" class="modal" hidden>
+        <div class="modal-card">
+          <button id="close-modal" class="close-button" type="button" aria-label="Close">×</button>
+          <div id="modal-content"></div>
+        </div>
+      </section>
+
+      <div id="level-popup" class="level-popup" hidden>
+        <div>🎉 LEVEL UP!</div>
+        <strong id="new-level"></strong>
+        <span>+100 coins</span>
+      </div>
+
+      <!-- These IDs are used by the existing game.js joystick and jump handlers. -->
+      <div id="mobile-controls" aria-label="Touch controls">
+        <div id="joystick" role="application" aria-label="Movement joystick">
+          <span id="joystick-knob"></span>
+        </div>
+        <button id="jump-button" type="button" aria-label="Jump">
+          <b>⬆</b>
+          <small>JUMP</small>
+        </button>
+      </div>
+
+      <footer class="controls-hint">
+        <span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Move</span>
+        <span><kbd>Space</kbd> Jump</span>
+        <span><kbd>Shift</kbd> Run</span>
+        <span><kbd>E</kbd> Talk</span>
+        <span>Drag to orbit · Scroll to zoom</span>
+      </footer>
+    </div>
+  </main>
+
+  <script type="module" src="./game.js"></script>
+
+  <!-- Menu-only behavior; does not change or replace any game.js systems. -->
+  <script>
+    const mainMenu = document.getElementById("main-menu");
+    const playButton = document.getElementById("play-button");
+
+    playButton.addEventListener("click", () => {
+      mainMenu.classList.add("main-menu-dismissed");
+      window.setTimeout(() => {
+        mainMenu.hidden = true;
+      }, 450);
+    });
+  </script>
+</body>
+</html>
